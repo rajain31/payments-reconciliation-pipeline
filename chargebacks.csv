@@ -1,0 +1,11 @@
+chargeback_id,transaction_id,merchant_id,date,chargeback_amount,reason_code
+cb_001,txn_002,merch_A,2024-01-17,45.50,4853
+cb_002,txn_004,merch_B,2024-01-17,75.00,4837
+cb_003,txn_007,merch_C,2024-01-18,90.00,4853
+cb_004,txn_013,merch_D,2024-01-18,180.00,4807
+cb_005,txn_014,merch_A,2024-01-18,95.00,4853
+cb_006,txn_015,merch_B,2024-01-18,320.00,4837
+cb_007,txn_017,merch_D,2024-01-18,660.00,4853
+cb_008,txn_022,merch_B,2024-01-18,77.50,4807
+cb_009,txn_024,merch_C,2024-01-18,55.00,4853
+cb_010,txn_010,merch_C,2024-01-18,130.00,4837
