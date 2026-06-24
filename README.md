@@ -1,53 +1,179 @@
-# Take-Home Task: Payments Reconciliation Pipeline
+# Payments Reconciliation Pipeline
 
-**Time budget:** 8 hours  
-**Deliverable:** A git repository (GitHub/GitLab). Send us the link when done.
+## Overview
 
----
+This project automates daily reconciliation of payment transactions, refunds, and chargebacks.
 
-## Background
+The pipeline generates:
 
-You're joining a small payments company. Every day, the finance team manually reconciles transactions, refunds, and chargebacks to check if the books balance. Right now it's done by hand in Excel — slow, error-prone, and doesn't scale.
+1. A per-merchant daily revenue report.
+2. A list of suspicious transactions where total refunded amount exceeds the original transaction amount.
 
-Your job is to automate it.
 
----
+## Project Structure
 
-## What You're Given
+```
+TestTask-StripeReconciliation
 
-Three CSV files:
+├── transactions.csv
+├── refunds.csv
+├── chargebacks.csv
 
-- `transactions.csv` (~1M rows in production, sample provided)
-- `refunds.csv` (~50K rows in production, sample provided)
-- `chargebacks.csv` (~5K rows in production, sample provided)
+├── src
+│   ├── main.py
+│   ├── load_data.py
+│   ├── revenue_report.py
+│   └── suspicious_transactions.py
 
-Open the files and explore them — the columns should be self-explanatory.
+├── output
+│   ├── daily_revenue_report.csv
+│   └── suspicious_transactions.csv
 
----
+├── requirements.txt
+└── README.md
+```
 
-## What We Need
 
-Build a Python pipeline that produces:
+## Installation
 
-1. **A per-merchant daily revenue report** — for each merchant, for each day, what did they actually make after refunds and chargebacks?
+Clone the repository:
 
-2. **A list of suspicious transactions** — specifically, any transaction where the total amount refunded exceeds what the customer originally paid.
+```bash
+git clone <repository-url>
+```
 
-The exact output format is up to you. Use your judgment.
+Create a virtual environment:
 
----
+```bash
+python -m venv venv
+```
 
-## Requirements
+Activate the environment.
 
-- Python 3.9+
-- No proprietary libraries
-- Your README must explain:
-  - How to install and run the pipeline
-  - Any assumptions you made and why
-  - How you'd handle this at the full production scale
+Windows:
 
----
+```bash
+venv\Scripts\activate
+```
 
-## Submission
+Install dependencies:
 
-Push your code to a GitHub or GitLab repo and send us the link. Include sample outputs generated from the provided data.
+```bash
+pip install -r requirements.txt
+```
+
+
+## Running the Pipeline
+
+Run:
+
+```bash
+python src/main.py
+```
+
+
+After execution, two files are generated:
+
+```
+output/daily_revenue_report.csv
+
+output/suspicious_transactions.csv
+```
+
+
+## Output Explanation
+
+
+### Daily Revenue Report
+
+The report contains:
+
+- merchant_id
+- date
+- total_transactions
+- total_refunds
+- total_chargebacks
+- net_revenue
+
+
+Revenue calculation:
+
+```
+Net Revenue =
+Transaction Amount
+-
+Refund Amount
+-
+Chargeback Amount
+```
+
+
+Refunds and chargebacks are mapped back to the original transaction date to correctly represent the merchant's actual daily revenue.
+
+
+### Suspicious Transactions
+
+A transaction is considered suspicious when:
+
+```
+Total Refund Amount > Original Transaction Amount
+```
+
+The report contains:
+
+- transaction_id
+- merchant_id
+- original amount
+- total refunded amount
+- transaction date
+
+
+## Assumptions
+
+1. All transactions, refunds, and chargebacks use the same currency.
+
+2. Refunds and chargebacks contain valid transaction IDs.
+
+3. A transaction can have multiple refunds, therefore refunds are aggregated before comparison.
+
+4. Revenue is calculated after subtracting refunds and chargebacks from original transactions.
+
+5. Suspicious transactions are identified only when total refunds exceed the original payment amount.
+
+
+## Production Scale Considerations
+
+The provided solution uses pandas and works well for the sample dataset.
+
+For production scale (millions of transactions):
+
+### Data Processing
+
+- Process CSV files in chunks instead of loading everything into memory.
+- Use distributed processing tools such as Spark if data volume increases significantly.
+
+
+### Storage
+
+Move data from CSV files into a database or data warehouse:
+
+- PostgreSQL
+- BigQuery
+- Snowflake
+
+
+### Performance Improvements
+
+- Add indexes on transaction_id and merchant_id.
+- Partition data by transaction date.
+- Process reconciliation as daily batches.
+
+
+### Reliability
+
+Production systems should include:
+
+- Data validation checks.
+- Error logging.
+- Monitoring.
+- Automated scheduled jobs.

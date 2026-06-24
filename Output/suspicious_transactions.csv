@@ -1,0 +1,3 @@
+transaction_id,merchant_id,amount,total_refunded,date
+txn_012,merch_D,250.0,300.0,2024-01-15
+txn_025,merch_A,400.0,450.0,2024-01-17
